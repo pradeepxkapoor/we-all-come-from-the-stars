@@ -1,0 +1,379 @@
+{
+  "v": 1,
+  "rev": 1,
+  "title": "We All Come From the Stars",
+  "items": {
+    "e2397ba7-7edf-54d3-92e8-90820ead5a41": {
+      "type": "frame",
+      "x": 0,
+      "y": 0,
+      "w": 2008,
+      "h": 640,
+      "title": "The film and the process",
+      "children": [
+        "883794e7-a3d9-5369-9722-9059efce91dd",
+        "f9507256-651e-56cc-a8bd-2dca3e9763e4"
+      ],
+      "collapsed": false,
+      "group": "film",
+      "roundOrder": [
+        "run:c1b19a1d-3994-583f-b718-72f3f79640b0:1"
+      ],
+      "columns": 2
+    },
+    "883794e7-a3d9-5369-9722-9059efce91dd": {
+      "type": "video",
+      "x": 32,
+      "y": 68,
+      "w": 960,
+      "h": 540,
+      "title": "We All Come From the Stars",
+      "path": "..\\Film\\We-All-Come-From-the-Stars.mp4",
+      "round": "run:c1b19a1d-3994-583f-b718-72f3f79640b0:1",
+      "cell": 0
+    },
+    "f9507256-651e-56cc-a8bd-2dca3e9763e4": {
+      "type": "image",
+      "x": 1016,
+      "y": 68,
+      "w": 960,
+      "h": 540,
+      "title": "How we made the film",
+      "path": "..\\Presentation\\How-we-made-the-film.png",
+      "round": "run:c1b19a1d-3994-583f-b718-72f3f79640b0:1",
+      "cell": 1
+    },
+    "22f136f5-95f6-5e18-abd6-1bfbc40d73f4": {
+      "type": "frame",
+      "x": 0,
+      "y": 692,
+      "w": 2000,
+      "h": 307,
+      "title": "Moments from the film",
+      "children": [
+        "1ba34aab-723a-5acc-a0e7-3d31071cf434",
+        "152ab9dd-75a2-5cb7-97c8-21dbe2a08910",
+        "fb7d948e-3343-51f9-9aa3-97c22234d051",
+        "eb2fa9b5-a74a-5f58-b698-c64d2aa07f30",
+        "cc4030ef-74b4-5b82-abe2-7614af7f41bd"
+      ],
+      "collapsed": false,
+      "group": "stills",
+      "roundOrder": [
+        "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1"
+      ],
+      "columns": 5
+    },
+    "1ba34aab-723a-5acc-a0e7-3d31071cf434": {
+      "type": "image",
+      "x": 32,
+      "y": 760,
+      "w": 368,
+      "h": 207,
+      "title": "The reflection",
+      "path": "..\\Film\\Frames\\The-eye.png",
+      "round": "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1",
+      "cell": 0
+    },
+    "152ab9dd-75a2-5cb7-97c8-21dbe2a08910": {
+      "type": "image",
+      "x": 424,
+      "y": 760,
+      "w": 368,
+      "h": 207,
+      "title": "Stellar matter",
+      "path": "..\\Film\\Frames\\The-star.png",
+      "round": "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1",
+      "cell": 1
+    },
+    "fb7d948e-3343-51f9-9aa3-97c22234d051": {
+      "type": "image",
+      "x": 816,
+      "y": 760,
+      "w": 368,
+      "h": 207,
+      "title": "A world takes shape",
+      "path": "..\\Film\\Frames\\The-planet.png",
+      "round": "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1",
+      "cell": 2
+    },
+    "eb2fa9b5-a74a-5f58-b698-c64d2aa07f30": {
+      "type": "image",
+      "x": 1208,
+      "y": 760,
+      "w": 368,
+      "h": 207,
+      "title": "The living sea",
+      "path": "..\\Film\\Frames\\The-sea.png",
+      "round": "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1",
+      "cell": 3
+    },
+    "cc4030ef-74b4-5b82-abe2-7614af7f41bd": {
+      "type": "image",
+      "x": 1600,
+      "y": 760,
+      "w": 368,
+      "h": 207,
+      "title": "The observer",
+      "path": "..\\Film\\Frames\\The-shore.png",
+      "round": "run:c87f2773-79e9-5747-b82c-3a4703b90d2c:1",
+      "cell": 4
+    },
+    "2abeb6af-c028-5b77-8528-489db9f18bbd": {
+      "type": "frame",
+      "x": 0,
+      "y": 1051,
+      "w": 2008,
+      "h": 1025.5,
+      "title": "Inside the film",
+      "children": [
+        "1fa4bdca-1636-5465-976d-25de69856532",
+        "3b5a7dd4-913d-56f6-90d9-820ceba861fa",
+        "d8126eb5-384d-5669-bd6d-bfdc26f17037",
+        "32345954-2a07-5da3-b400-4d312f0f4eff",
+        "b71fef6b-7e5d-525a-98ed-56c429ccd8ae",
+        "9a32c9de-47ed-5665-96f5-8517c73faf3e",
+        "fea16ffa-0387-5ca8-ac8f-c3c9cb192185",
+        "84684bfb-2b43-50d0-81e5-11192fbcdbc3",
+        "63b99193-2e52-5229-ba4d-d3735970f62f",
+        "58d3b21e-bf7e-5ed2-9aef-53fd3bab4420",
+        "b0b8fc86-2bec-5010-87d7-e3371e84d207",
+        "5f7c9f8d-1dfe-5c2e-9db2-4b7e5df7bf53"
+      ],
+      "collapsed": false,
+      "group": "guide",
+      "roundOrder": [
+        "run:a482beaa-69fb-5df2-866a-b9c3871672bf:1",
+        "run:ddc1b1a2-1486-5e31-a349-dbc171055b8f:1",
+        "run:cb97e148-beab-5a86-b123-69da60906aa8:1"
+      ],
+      "columns": 4
+    },
+    "1fa4bdca-1636-5465-976d-25de69856532": {
+      "type": "image",
+      "x": 32,
+      "y": 1119.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "We All Come From the Stars",
+      "path": "..\\Presentation\\Slides\\page-01.png",
+      "round": "run:a482beaa-69fb-5df2-866a-b9c3871672bf:1",
+      "cell": 0
+    },
+    "3b5a7dd4-913d-56f6-90d9-820ceba861fa": {
+      "type": "image",
+      "x": 524,
+      "y": 1119.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "Begin at the end",
+      "path": "..\\Presentation\\Slides\\page-02.png",
+      "round": "run:a482beaa-69fb-5df2-866a-b9c3871672bf:1",
+      "cell": 1
+    },
+    "d8126eb5-384d-5669-bd6d-bfdc26f17037": {
+      "type": "image",
+      "x": 1016,
+      "y": 1119.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "Gravity gathers what was already there",
+      "path": "..\\Presentation\\Slides\\page-03.png",
+      "round": "run:a482beaa-69fb-5df2-866a-b9c3871672bf:1",
+      "cell": 2
+    },
+    "32345954-2a07-5da3-b400-4d312f0f4eff": {
+      "type": "image",
+      "x": 1508,
+      "y": 1119.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "What a star leaves behind",
+      "path": "..\\Presentation\\Slides\\page-04.png",
+      "round": "run:a482beaa-69fb-5df2-866a-b9c3871672bf:1",
+      "cell": 3
+    },
+    "b71fef6b-7e5d-525a-98ed-56c429ccd8ae": {
+      "type": "image",
+      "x": 32,
+      "y": 1435.5,
+      "w": 468,
+      "h": 292.5,
+      "title": "Seeing the far side",
+      "path": "..\\Presentation\\Slides\\page-05.png",
+      "round": "run:ddc1b1a2-1486-5e31-a349-dbc171055b8f:1",
+      "cell": 0
+    },
+    "9a32c9de-47ed-5665-96f5-8517c73faf3e": {
+      "type": "image",
+      "x": 524,
+      "y": 1435.5,
+      "w": 468,
+      "h": 292.5,
+      "title": "From dust to weather",
+      "path": "..\\Presentation\\Slides\\page-06.png",
+      "round": "run:ddc1b1a2-1486-5e31-a349-dbc171055b8f:1",
+      "cell": 1
+    },
+    "fea16ffa-0387-5ca8-ac8f-c3c9cb192185": {
+      "type": "image",
+      "x": 1016,
+      "y": 1435.5,
+      "w": 468,
+      "h": 292.5,
+      "title": "Time passes in a wave",
+      "path": "..\\Presentation\\Slides\\page-07.png",
+      "round": "run:ddc1b1a2-1486-5e31-a349-dbc171055b8f:1",
+      "cell": 2
+    },
+    "84684bfb-2b43-50d0-81e5-11192fbcdbc3": {
+      "type": "image",
+      "x": 1508,
+      "y": 1435.5,
+      "w": 468,
+      "h": 292.5,
+      "title": "One small place for oxygen",
+      "path": "..\\Presentation\\Slides\\page-08.png",
+      "round": "run:ddc1b1a2-1486-5e31-a349-dbc171055b8f:1",
+      "cell": 3
+    },
+    "63b99193-2e52-5229-ba4d-d3735970f62f": {
+      "type": "image",
+      "x": 32,
+      "y": 1752.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "The other end of the light",
+      "path": "..\\Presentation\\Slides\\page-09.png",
+      "round": "run:cb97e148-beab-5a86-b123-69da60906aa8:1",
+      "cell": 0
+    },
+    "58d3b21e-bf7e-5ed2-9aef-53fd3bab4420": {
+      "type": "image",
+      "x": 524,
+      "y": 1752.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "The Distance Between Two Beats",
+      "path": "..\\Presentation\\Slides\\page-10.png",
+      "round": "run:cb97e148-beab-5a86-b123-69da60906aa8:1",
+      "cell": 1
+    },
+    "b0b8fc86-2bec-5010-87d7-e3371e84d207": {
+      "type": "image",
+      "x": 1016,
+      "y": 1752.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "The first ocean",
+      "path": "..\\Presentation\\Slides\\page-11.png",
+      "round": "run:cb97e148-beab-5a86-b123-69da60906aa8:1",
+      "cell": 2
+    },
+    "5f7c9f8d-1dfe-5c2e-9db2-4b7e5df7bf53": {
+      "type": "image",
+      "x": 1508,
+      "y": 1752.0,
+      "w": 468,
+      "h": 292.5,
+      "title": "Where the light comes from",
+      "path": "..\\Presentation\\Slides\\page-12.png",
+      "round": "run:cb97e148-beab-5a86-b123-69da60906aa8:1",
+      "cell": 3
+    },
+    "eada6666-8574-50fc-8ccf-0dbaca17010d": {
+      "type": "frame",
+      "x": 0,
+      "y": 2128.5,
+      "w": 2008,
+      "h": 370,
+      "title": "Presentation and production",
+      "children": [
+        "97c34e7d-bd73-53fc-a56d-5829deb1a57b",
+        "1e754701-37e1-5cb7-80e6-cb224ca01413",
+        "7466b986-7de1-527d-9cc0-9944979cdfa7",
+        "a08a02e3-5084-51ab-a139-80cddf02a4c7"
+      ],
+      "collapsed": false,
+      "group": "production",
+      "roundOrder": [
+        "run:acda0a12-dda7-5b1c-8653-399209bf8982:1"
+      ],
+      "columns": 4
+    },
+    "97c34e7d-bd73-53fc-a56d-5829deb1a57b": {
+      "type": "file",
+      "x": 32,
+      "y": 2196.5,
+      "w": 468,
+      "h": 270,
+      "title": "One-page overview",
+      "path": "..\\Presentation\\How-we-made-the-film.pptx",
+      "round": "run:acda0a12-dda7-5b1c-8653-399209bf8982:1",
+      "cell": 0
+    },
+    "1e754701-37e1-5cb7-80e6-cb224ca01413": {
+      "type": "file",
+      "x": 524,
+      "y": 2196.5,
+      "w": 468,
+      "h": 270,
+      "title": "Illustrated guide",
+      "path": "..\\Presentation\\Inside-the-Film.pdf",
+      "round": "run:acda0a12-dda7-5b1c-8653-399209bf8982:1",
+      "cell": 1
+    },
+    "7466b986-7de1-527d-9cc0-9944979cdfa7": {
+      "type": "file",
+      "x": 1016,
+      "y": 2196.5,
+      "w": 468,
+      "h": 270,
+      "title": "Musical score",
+      "path": "..\\Film\\Score\\Mix.wav",
+      "round": "run:acda0a12-dda7-5b1c-8653-399209bf8982:1",
+      "cell": 2
+    },
+    "a08a02e3-5084-51ab-a139-80cddf02a4c7": {
+      "type": "file",
+      "x": 1508,
+      "y": 2196.5,
+      "w": 468,
+      "h": 270,
+      "title": "Sources and credits",
+      "path": "..\\Source\\CREDITS.md",
+      "round": "run:acda0a12-dda7-5b1c-8653-399209bf8982:1",
+      "cell": 3
+    }
+  },
+  "order": [
+    "e2397ba7-7edf-54d3-92e8-90820ead5a41",
+    "883794e7-a3d9-5369-9722-9059efce91dd",
+    "f9507256-651e-56cc-a8bd-2dca3e9763e4",
+    "22f136f5-95f6-5e18-abd6-1bfbc40d73f4",
+    "1ba34aab-723a-5acc-a0e7-3d31071cf434",
+    "152ab9dd-75a2-5cb7-97c8-21dbe2a08910",
+    "fb7d948e-3343-51f9-9aa3-97c22234d051",
+    "eb2fa9b5-a74a-5f58-b698-c64d2aa07f30",
+    "cc4030ef-74b4-5b82-abe2-7614af7f41bd",
+    "2abeb6af-c028-5b77-8528-489db9f18bbd",
+    "1fa4bdca-1636-5465-976d-25de69856532",
+    "3b5a7dd4-913d-56f6-90d9-820ceba861fa",
+    "d8126eb5-384d-5669-bd6d-bfdc26f17037",
+    "32345954-2a07-5da3-b400-4d312f0f4eff",
+    "b71fef6b-7e5d-525a-98ed-56c429ccd8ae",
+    "9a32c9de-47ed-5665-96f5-8517c73faf3e",
+    "fea16ffa-0387-5ca8-ac8f-c3c9cb192185",
+    "84684bfb-2b43-50d0-81e5-11192fbcdbc3",
+    "63b99193-2e52-5229-ba4d-d3735970f62f",
+    "58d3b21e-bf7e-5ed2-9aef-53fd3bab4420",
+    "b0b8fc86-2bec-5010-87d7-e3371e84d207",
+    "5f7c9f8d-1dfe-5c2e-9db2-4b7e5df7bf53",
+    "eada6666-8574-50fc-8ccf-0dbaca17010d",
+    "97c34e7d-bd73-53fc-a56d-5829deb1a57b",
+    "1e754701-37e1-5cb7-80e6-cb224ca01413",
+    "7466b986-7de1-527d-9cc0-9944979cdfa7",
+    "a08a02e3-5084-51ab-a139-80cddf02a4c7"
+  ],
+  "notes": {}
+}

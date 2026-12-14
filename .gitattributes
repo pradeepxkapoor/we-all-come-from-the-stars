@@ -1,0 +1,19 @@
+# Keep the original bytes used by the production manifest.
+* -text
+*.png binary
+*.jpg binary
+*.pptx binary
+*.pdf binary
+*.mp4 binary
+*.wav binary
+*.mid binary
+*.ogg binary
+*.blend binary
+*.ttf binary
+*.zip binary
+*.glsl linguist-language=GLSL
+*.frag linguist-language=GLSL
+*.vert linguist-language=GLSL
+*.comp linguist-language=GLSL
+*.vcanvas linguist-language=JSON
+Source/Review/*.csv linguist-generated=true

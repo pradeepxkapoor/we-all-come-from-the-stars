@@ -1,0 +1,130 @@
+// R is one target radius. Momentum, energy and excavation scaling are
+// designed in shot units. We solve Kepler flights after parcel release,
+// ignoring mutual gravity and subsequent collisions between parcels.
+layout(r32ui,binding=0) uniform uimage3D mass;
+layout(r16f,binding=1) writeonly uniform image3D veil;
+layout(std430,binding=5) buffer TileLists {uint tileMask[];};
+layout(std430,binding=6) buffer Stones {vec4 piece[];};
+#if PASS == 0
+layout(local_size_x=8,local_size_y=8,local_size_z=8) in;
+void main(){
+  imageStore(mass,ivec3(gl_GlobalInvocationID),uvec4(0));
+  uint flatID=(gl_WorkGroupID.x+gl_NumWorkGroups.x*(gl_WorkGroupID.y+gl_NumWorkGroups.y*gl_WorkGroupID.z))*512u+gl_LocalInvocationIndex;
+  if(flatID<65536u)tileMask[flatID]=0u;
+}
+#elif PASS == 1
+layout(local_size_x=256) in;
+uniform float age,cameraZ;
+uint mix32(uint a){
+ a^=a>>16u;a*=0x7feb352du;
+ a^=a>>15u;a*=0x846ca68bu;
+ return a^(a>>16u);
+}
+uint seed;
+float next1(){seed=mix32(seed+0x9e3779b9u);return float(seed>>8u)*(1./16777216.);}
+float bell(){return (next1()+next1()+next1()-1.5)*2.;}
+vec3 gravity(vec3 p){
+ float u=inversesqrt(max(dot(p,p),.53));
+ return -1.46*u*u*u*p;
+}
+void deposit(vec3 p,float m){
+ ivec3 size=imageSize(mass);
+ vec3 u=p*vec3(size)-.5;
+ ivec3 lo=ivec3(floor(u));
+ if(any(lessThan(lo,ivec3(1)))||any(greaterThanEqual(lo,size-ivec3(2))))return;
+ vec3 f=fract(u);
+ for(int k=0;k<8;k++){
+  ivec3 corner=ivec3(k&1,(k>>1)&1,(k>>2)&1);
+  vec3 g=mix(1.-f,f,vec3(corner));
+  imageAtomicAdd(mass,lo+corner,uint(g.x*g.y*g.z*m+.5));
+ }
+}
+void main(){
+ uint i=gl_GlobalInvocationID.x;
+ // Neighbouring samples belong to the same ejection ray. Variation is
+ // correlated in launch azimuth and speed rather than added in the image.
+ seed=mix32((i>>7u)+593u);
+ float az=6.2831853*next1();
+ float family=next1();
+ float warp=bell();
+ float v0=next1();
+ float jet=next1();
+ float spread=.002+.058*next1();
+ float weight=.15+.72*next1();
+ seed=mix32(i+7221u);
+ az+=bell()*spread;
+ vec3 up=normalize(vec3(-.76,.56,.329));
+ vec3 side=normalize(cross(up,vec3(0,0,1))), front=cross(side,up);
+ vec3 across=cos(az)*side+sin(az)*front;
+ float sheet=.37*sin(3.*az+.75)+.18*cos(7.*az+.51)+.084*sin(21.*az-.33);
+ float band=clamp(.22*v0+.78*next1(),.004,.997);
+ float r=.027+.264*pow(band,.84);
+ float at=(.25+.21*band)*band+.012*warp;
+ float v=.62+1.55*pow(1.-band,2.)+.17*sheet+.087*warp;
+ float angle=.36+.17*band+.51*sheet+.041*warp+.016*bell();
+ weight*=.23+pow(.56+.44*sin(az*15.+.77*warp+2.*sin(5.*az)),3.)*2.71;
+ // A more diffuse, faster vapour component rides above the dense curtain.
+ if(family<.29){
+    r*=.68;at*=.53;
+    v=1.03+.91*(1.-band)+.13*bell();
+    angle=.94+.22*sheet+.13*bell();weight*=.132;
+ }
+ if(jet>.884){
+    at*=.39;angle=.23+.18*sheet+.065*warp+.016*bell();
+    v=1.35+.91*(1.-band)+.13*warp;weight*=1.2;
+ }
+ bool solid=i<512u;
+ float sz=.0;
+ if(solid){
+    seed=mix32(i+812u);
+    az=6.2831853*next1();
+    // The leading quadrant carries the longest plume.
+    if(i%3u==0u)az=2.83+.24*bell();
+    across=cos(az)*side+sin(az)*front;
+    float fragment=pow(next1(),7.);
+    sz=(.0032+.021*fragment)*(1.-.48*next1());
+    at=.03+.25*next1();
+    v=(.81+1.66*pow(next1(),1.42))*(1.-.24*fragment);
+    angle=.21+.31*next1()+.61*pow(next1(),3.);
+    r=.04+.64*at;
+ }
+ float dt=age-at;
+ if(dt<=0.)return;
+ vec3 p=normalize(up+across*r)*1.003;
+ vec3 vel=(cos(angle)*across+sin(angle)*up)*v+side*.225-front*.092;
+ float stepDt=dt/24.;
+ vec3 a=gravity(p);
+ for(int j=0;j<24;j++){
+    vec3 dv=a*(.5*stepDt);
+    p+=(vel+dv)*stepDt;
+    a=gravity(p);
+    vel+=dv+a*(.5*stepDt);
+ }
+ if(length(p)<.996)return;
+ if(solid){
+    sz*=smoothstep(0.,.06,dt)*(1.-smoothstep(1.53,2.83,age));
+    float z=cameraZ-p.z;
+    if(z<.12||sz<.0005)return;
+    vec2 u=p.xy/z;
+    float limit=sz*2.82/(z-sz);
+    ivec2 a0=max(ivec2(0),ivec2(floor((u-limit+1.)*32.)));
+    ivec2 a1=min(ivec2(63),ivec2(floor((u+limit+1.)*32.)));
+    piece[i]=vec4(p,sz);
+    for(int y=a0.y;y<=a1.y;y++)for(int x=a0.x;x<=a1.x;x++)
+      atomicOr(tileMask[(x+64*y)*16+int(i>>5u)],1u<<(i&31u));
+    return;
+ }
+ float taper=1.-smoothstep(.94,1.61,length(p-up));
+ deposit((p-up)/3.32+.5,512.*weight*taper*smoothstep(0.,.055,dt));
+}
+#else
+layout(local_size_x=8,local_size_y=8,local_size_z=8) in;
+uniform float densityScale;
+float rho(ivec3 i){return float(imageLoad(mass,i).r)*densityScale;}
+void main(){
+ ivec3 x=ivec3(gl_GlobalInvocationID);
+ ivec3 a=ivec3(1,0,0),b=a.zxy,d=a.yzx;
+ float f=.49*rho(x)+.085*(rho(x+a)+rho(x-a)+rho(x+b)+rho(x-b)+rho(x+d)+rho(x-d));
+ imageStore(veil,x,vec4(min(f,6000.)));
+}
+#endif

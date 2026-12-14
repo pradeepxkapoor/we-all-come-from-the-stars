@@ -1,0 +1,92 @@
+#version 430
+// Compressible Euler, directionally split MUSCL-Hancock, HLLE flux.
+// Stores primitive variables (rho, velocity.xyz) and (pressure, tracer).
+layout(local_size_x=8,local_size_y=8,local_size_z=4) in;
+layout(rgba32f,binding=0) readonly uniform image3D f0;
+layout(rg32f,binding=1) readonly uniform image3D f1;
+layout(rgba32f,binding=2) writeonly uniform image3D g0;
+layout(rg32f,binding=3) writeonly uniform image3D g1;
+layout(std430,binding=0) buffer D { uint fast; uint bad; };
+layout(binding=0) uniform sampler3D tex;
+uniform int mode,N,axis;
+uniform float dt;
+const float G=1.45;
+struct V {vec4 a;vec2 b;};
+V getv(ivec3 q){
+    q=clamp(q,ivec3(0),ivec3(N-1));
+    return V(imageLoad(f0,q),imageLoad(f1,q).rg);
+}
+void putv(ivec3 q,V v){
+    imageStore(g0,q,v.a);imageStore(g1,q,vec4(v.b,0,0));
+}
+V add(V a,V b,float m){return V(a.a+m*b.a,a.b+m*b.b);}
+V scalev(V a,float m){return V(a.a*m,a.b*m);}
+V cons(V v){return V(vec4(v.a.x,v.a.x*v.a.yzw),vec2(v.b.x/(G-1.)+.5*v.a.x*dot(v.a.yzw,v.a.yzw),v.a.x*v.b.y));}
+V prim(V u){
+    float d=max(u.a.x,.00003);
+    vec3 w=u.a.yzw/d;
+    return V(vec4(d,w),vec2(max(1e-6,(u.b.x-.5*d*dot(w,w))*(G-1.)),clamp(u.b.y/d,0.,1.)));
+}
+V flux(V v,V u){
+    V h=scalev(u,v.a[axis+1]);
+    h.a[axis+1]+=v.b.x; h.b.x+=v.b.x*v.a[axis+1];return h;
+}
+float cs(V v){return sqrt(G*v.b.x/v.a.x);}
+V hlle(V l,V r){
+    V a=cons(l), b=cons(r);V fl=flux(l,a),fr=flux(r,b);
+    float ul=l.a[axis+1],ur=r.a[axis+1],cl=cs(l),cr=cs(r);
+    float sl=min(0.,min(ul-cl,ur-cr)),sr=max(0.,max(ul+cl,ur+cr));
+    return scalev(add(add(scalev(fl,sr),fr,-sl),add(b,a,-1.),sl*sr),1./(sr-sl));
+}
+vec4 limit4(vec4 a,vec4 b){
+    return .5*(sign(a)+sign(b))*min(1.5*min(abs(a),abs(b)),.5*abs(a+b));
+}
+void predict(V a,V b,V c,out V l,out V r){
+    V d=V(limit4(b.a-a.a,c.a-b.a),limit4(vec4(b.b-a.b,0,0),vec4(c.b-b.b,0,0)).xy);
+    V L=add(b,d,-.5),R=add(b,d,.5);
+    V ul=cons(L),ur=cons(R);
+    V stepF=add(flux(L,ul),flux(R,ur),-1.);
+    l=prim(add(ul,stepF,.5*dt)); r=prim(add(ur,stepF,.5*dt));
+    if(min(l.b.x,r.b.x)<1.01e-6||min(l.a.x,r.a.x)<.00004){ l=b;r=b; }
+}
+float pnoise(vec3 p){return textureLod(tex,p/128.,0.).x-.5;}
+float ridges(vec3 p){
+    return pnoise(p)+.62*pnoise(p*2.29+10.)+.38*pnoise(p*5.14+15.)+.25*pnoise(p*11.73+20.)+.18*pnoise(p*28.);
+}
+V initial(vec3 p){
+    float r=length(p);vec3 n=normalize(p);
+    float rid=ridges(n*3.1+57.);
+    float ds=dot(n,normalize(vec3(.79,.49,-.26)));
+    float sup=1.+.24*ds*ds+.16*rid+.08*n.y;
+    float z=r/(.118*sup);
+    float eject=1.-smoothstep(.94,1.04,z);
+    float s=ridges(6.*p+20.);
+    float clump=exp(s*2.6+2.3*ridges(19.*p+41.));
+    float wall=exp(-pow(abs(r-.54+.059*s+.067*n.y)*22.,2.));
+    float rho=.044+.13*clump+.88*wall*clump+.012/(r*r+.009);
+    rho=mix(rho,(9.+19.*smoothstep(.54,1.,z))*exp(1.4*rid+1.55*s),eject);
+    float vel=eject*min(1.,z)*sup*(1.03+.24*rid);
+    float press=.00032+eject*(1.4+6.*exp(-z*z*3.))*(1.+.29*rid);
+    return V(vec4(rho,n*vel),vec2(press,eject));
+}
+shared uint vmax[256];
+void main(){
+    ivec3 q=ivec3(gl_GlobalInvocationID);V s;
+    if(mode==0) s=initial((vec3(q)+.5)*2./float(N)-1.);
+    else{
+        ivec3 e=ivec3(0);e[axis]=1;
+        V a=getv(q-2*e),b=getv(q-e),c=getv(q),d=getv(q+e),f=getv(q+2*e);
+        V l0,r0,l1,r1,l2,r2;
+        predict(a,b,c,l0,r0);predict(b,c,d,l1,r1);predict(c,d,f,l2,r2);
+        s=prim(add(cons(c),add(hlle(r0,l1),hlle(r1,l2),-1.),dt));
+        if(any(isnan(s.a))||any(isinf(s.a))||s.a.x<.00004||s.b.x<=1e-6||cs(s)>7.){
+           atomicAdd(bad,1u);s=c;
+        }
+    }
+    putv(q,s);
+    uint idx=gl_LocalInvocationIndex;
+    vec3 w=abs(s.a.yzw);vmax[idx]=floatBitsToUint(max(w.x,max(w.y,w.z))+cs(s));
+    barrier();
+    for(uint i=128u;i>0u;i/=2u){if(idx<i)vmax[idx]=max(vmax[idx],vmax[idx+i]);barrier();}
+    if(idx==0u)atomicMax(fast,vmax[0]);
+}

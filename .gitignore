@@ -1,0 +1,24 @@
+# Large media is available with the film release.
+/Film/*.mp4
+/Film/Score/*.wav
+/Presentation/Inside-the-Film.pptx
+/Presentation/*.zip
+/Source/data/**/*.npy
+/Source/data/**/*.npz
+/Source/data/**/*.jpg
+/Source/data/**/*.png
+/Source/data/**/*.wav
+/Rebuild/
+/Production.zip
+/Music-and-sound.zip
+__pycache__/
+*.py[cod]
+*.blend1
+.venv/
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+.voyager/

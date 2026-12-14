@@ -1,0 +1,120 @@
+{
+  "file_sha256": "c40860067cc67e8ea2ea6f5414a5633b2d92d463c7f42bf5c47c7379c67dc8f7",
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "color_space": "bt709",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "90.000000",
+      "bit_rate": "16483748",
+      "nb_frames": "2160"
+    },
+    {
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "90.000000",
+      "bit_rate": "286472",
+      "nb_frames": "4220"
+    }
+  ],
+  "samples_per_channel": 4320000,
+  "last_nonzero_sample": 4125695,
+  "windows": [
+    {
+      "seconds": 0.0,
+      "offset_samples": 0,
+      "correlation": 0.999972
+    },
+    {
+      "seconds": 5.0,
+      "offset_samples": 0,
+      "correlation": 0.999992
+    },
+    {
+      "seconds": 10.0,
+      "offset_samples": 0,
+      "correlation": 0.999989
+    },
+    {
+      "seconds": 20.0,
+      "offset_samples": 0,
+      "correlation": 0.999988
+    },
+    {
+      "seconds": 24.5,
+      "offset_samples": 0,
+      "correlation": 0.999966
+    },
+    {
+      "seconds": 31.0,
+      "offset_samples": 0,
+      "correlation": 0.99998
+    },
+    {
+      "seconds": 38.0,
+      "offset_samples": 0,
+      "correlation": 0.999996
+    },
+    {
+      "seconds": 41.0,
+      "offset_samples": 0,
+      "correlation": 0.999954
+    },
+    {
+      "seconds": 45.0,
+      "offset_samples": 0,
+      "correlation": 0.999939
+    },
+    {
+      "seconds": 49.0,
+      "offset_samples": 0,
+      "correlation": 0.999995
+    },
+    {
+      "seconds": 53.0,
+      "offset_samples": 0,
+      "correlation": 0.999997
+    },
+    {
+      "seconds": 58.0,
+      "offset_samples": 0,
+      "correlation": 0.999997
+    },
+    {
+      "seconds": 62.0,
+      "offset_samples": 0,
+      "correlation": 0.999992
+    },
+    {
+      "seconds": 65.0,
+      "offset_samples": 0,
+      "correlation": 0.999997
+    },
+    {
+      "seconds": 70.0,
+      "offset_samples": 0,
+      "correlation": 0.999994
+    },
+    {
+      "seconds": 77.0,
+      "offset_samples": 0,
+      "correlation": 0.999991
+    },
+    {
+      "seconds": 82.0,
+      "offset_samples": 0,
+      "correlation": 0.999996
+    },
+    {
+      "seconds": 84.0,
+      "offset_samples": 0,
+      "correlation": 0.999978
+    }
+  ]
+}

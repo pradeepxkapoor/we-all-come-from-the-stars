@@ -1,0 +1,44 @@
+#version 430
+// A forward sum of waves in material coordinates, followed by inversion
+// of the horizontal displacement at each output sample. Compression
+// occurs on crests, so their normals tighten while troughs spread.
+layout(local_size_x=16,local_size_y=16) in;
+layout(binding=0,rgba16f) writeonly uniform image2DArray targetWave;
+layout(std430,binding=4) readonly buffer WindCoefficients{ vec4 waves[]; };
+uniform sampler2DArray sourceWave;
+uniform int mode;
+uniform vec3 waveTime;
+const vec4 patches=vec4(47.71,6.783,1.187,.185);
+const vec4 chopStrength=vec4(1.12,.94,.73,.41);
+vec3 body(vec2 uv,float layer){return textureLod(sourceWave,vec3(uv,layer),0.).xyz;}
+void main(){
+ ivec3 i=ivec3(gl_GlobalInvocationID);
+ vec2 size=vec2(imageSize(targetWave).xy);
+ vec2 uv=(vec2(i.xy)+.5)/size;
+ int band=i.z%4;
+ float span=patches[band];
+ if(mode==0){
+   float time=waveTime[i.z/4];
+   vec3 p=vec3(uv*span,-time);
+   vec3 D=vec3(0.);
+   for(int k=0;k<128;k++){
+     int j=(band*128+k)*2;
+     vec4 w=waves[j],amp=waves[j+1];
+     float phase=dot(p,w.xyz)+w.w;
+     D+=amp.xyz*vec3(vec2(-sin(phase)),cos(phase));
+   }
+   imageStore(targetWave,i,vec4(D.xy*chopStrength[band],D.z,0.));
+   return;
+ }
+ float L=float(i.z);
+ vec2 q=uv;
+ for(int j=0;j<5;j++)q=uv-body(q,L).xy/span;
+ vec2 s=vec2(1./size.x,0.);
+ vec3 sx=(body(q+s,L)-body(q-s,L))*(.5*size.x/span);
+ vec3 sz=(body(q+s.yx,L)-body(q-s.yx,L))*(.5*size.y/span);
+ float a=1.+sx.x,b=sx.y,c=sz.x,d=1.+sz.y;
+ float detJ=a*d-b*c;
+ vec2 slopes=vec2(d*sx.z-b*sz.z,a*sz.z-c*sx.z)/max(.30,detJ);
+ float h=body(q,L).z;
+ imageStore(targetWave,i,vec4(clamp(slopes,-1.6,1.6),h,clamp(1.-detJ,-1.,.83)));
+}

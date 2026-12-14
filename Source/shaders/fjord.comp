@@ -1,0 +1,53 @@
+#version 430
+// Radial height map of the valley relative to sea level. Angle and log distance
+// give finer world resolution at the beach than at the far side of the inlet.
+layout(local_size_x=16,local_size_y=16) in;
+layout(binding=0,r32f) uniform writeonly image2D target;
+uniform sampler3D noiseTex;
+const float TAU=6.28318530718;
+float ramp(float a,float b,float x){float v=clamp((x-a)/(b-a),0.,1.);return v*v*(3.-2.*v);}
+float n(vec3 p){return textureLod(noiseTex,(p+.5)/128.,0.).x;}
+const mat3 spinM=mat3(.00,.80,.60,-.80,.36,-.48,-.60,-.48,.64);
+float fn(vec3 p,int count,float gain){
+ float f=0.;float a=1.;
+ for(int i=0;i<count;i++){
+   f+=a*(n(p)-.5);
+   p=spinM*p*2.051+vec3(17.7,-5.3,31.1);
+   a*=gain;
+ }
+ return f;
+}
+float f3(vec3 p){return fn(p,3,.53);}
+float getHeight(vec2 xz){
+ vec2 p=vec2(dot(xz,vec2(.817,-.5766)),dot(xz,vec2(-.5766,-.817)));
+ float side=sign(p.x);
+ float z=max(-25.,p.y);
+ float a=log((z+74.)/144.);
+ float head=.51+side*1.73;
+ float distanceScale=66.+max(.0,z);
+ vec3 cp=vec3(p*.0127,16.7*side);
+ float undulate=f3(cp*.714+vec3(1.2,.83,12.));
+ float channel=56.+.261*z+(13.+.114*z)*sin(4.21*a+head)+(.015*z+14.)*undulate;
+ float shore=abs(p.x)-channel;
+ float local=fn(cp*3.7,5,.52);
+ float shoreward=shore+(.021*distanceScale+3.)*local;
+ if(shoreward<-.16*distanceScale)return -12.;
+ float toe=ramp(-.021,.056,shoreward/distanceScale);
+ float mainMass=ramp(-.01,.33,shoreward/distanceScale);
+ vec3 q=vec3(p.x*.018+p.y*.009,p.y*.026,13.2+7.4*side);
+ float fissure=abs(f3(q*1.35+vec3(.8,.19,.0)));
+ float folds=f3(q*.64);
+ float ridge=.018+.071*(.93+undulate+.59*folds);
+ float flute=(.26+.21*toe)*local-.31*fissure;
+ float h=distanceScale*max(.015,ridge+.053*flute)*(.272*toe+.98*mainMass);
+ return h+(.011*distanceScale+.48)*local-min(.135*distanceScale,max(.0,-shoreward)*.45);
+}
+
+void main(){
+   ivec2 k=ivec2(gl_GlobalInvocationID);
+   vec2 q=(vec2(k)+.5)/vec2(imageSize(target));
+   float a=TAU*(q.x-.5);
+   float r=23.*exp(5.16*q.y);
+   vec2 xz=vec2(sin(a),-cos(a))*r;
+   imageStore(target,k,vec4(getHeight(xz)));
+}

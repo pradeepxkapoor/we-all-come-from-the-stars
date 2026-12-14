@@ -1,0 +1,73 @@
+#version 430
+// Forward solar transport into a 3D flux field. A ray that enters a
+// trough and one that enters a crest will focus at different depths.
+layout(local_size_x=16,local_size_y=16) in;
+layout(binding=0,r32ui) uniform uimage3D counts;
+layout(binding=1,r16f) writeonly uniform image3D field;
+uniform int mode;
+#include "swell"
+uniform int emitSize;
+
+const vec3 sun=normalize(vec3(-.38,.118,-.918));
+const vec2 origin=vec2(.23,-6.61);
+const float sea=21.0,wind=35.0;
+const float last=8.54;
+void main(){
+    ivec3 i=ivec3(gl_GlobalInvocationID);
+    ivec3 n=imageSize(counts);
+    if(mode==0){imageStore(counts,i,uvec4(0u));return;}
+    if(mode==1){
+       vec2 uv=(vec2(i.xy)+.5)/float(emitSize);
+       vec2 plane=origin+(uv-.5)*wind;
+       vec3 w=solarWave(plane);
+       vec3 normal=normalize(vec3(-w.x,1.,-w.y));
+       float projected=dot(sun,vec3(-w.x,1.,-w.y));
+       if(projected<.002)return;
+       vec3 ray=refract(-sun,normal,1./1.333);
+       float mu=max(.005,dot(sun,normal));
+       // Fresnel transmission averaged over both linear polarisations.
+       float mt=sqrt(1.-(1.-mu*mu)/(1.333*1.333));
+       vec2 r=vec2(mu-1.333*mt,mt-1.333*mu)/vec2(mu+1.333*mt,mt+1.333*mu);
+       float transmit=1.-.5*dot(r,r);
+       // The low sun only strikes facets visible beyond the nearest crests.
+       // Include a soft horizon for the angular diameter of the light.
+       float vis=1.;
+       float stepToSun=.17;
+       for(int j=0;j<7;j++){
+           float above=w.z+sun.y*stepToSun-solarWave(plane+sun.xz*stepToSun).z;
+           float pen=.005+.009*stepToSun;
+           vis=min(vis,smoothstep(-pen,pen,above));
+           stepToSun*=1.91;
+       }
+       if(vis<.005)return;
+       float weight=projected*transmit*vis/.092;
+       uint k=uint(weight*128.+.5);
+       vec2 slope=ray.xz/max(.15,-ray.y);
+       for(int layer=0;layer<n.z;layer++){
+           float depth=last*(float(layer)+.50)/float(n.z);
+           // Centre adjacent planes along the mean transmitted ray. This keeps
+           // a light shaft narrow as it crosses the depth interpolation.
+           vec2 x=plane+slope*(depth+w.z)-vec2(.415,1.022)*(depth-4.27);
+           vec2 pos=((x-origin)/sea+.5)*vec2(n.xy)-.5;
+           ivec2 b=ivec2(floor(pos));
+           if(any(lessThan(b,ivec2(0)))||any(greaterThan(b,n.xy-2)))continue;
+           vec2 f=fract(pos);
+           uvec4 weights=uvec4(vec4(1.-f.x,f.x,1.-f.x,f.x)*vec4(1.-f.y,1.-f.y,f.y,f.y)*float(k)+.5);
+           imageAtomicAdd(counts,ivec3(b,layer),weights.x);
+           imageAtomicAdd(counts,ivec3(b+ivec2(1,0),layer),weights.y);
+           imageAtomicAdd(counts,ivec3(b+ivec2(0,1),layer),weights.z);
+           imageAtomicAdd(counts,ivec3(b+1,layer),weights.w);
+       }
+       return;
+    }
+    float e=.0,integral=.0;
+    for(int j=-2;j<=2;j++)for(int k=-2;k<=2;k++){
+       float a=exp(-.71*float(j*j+k*k));
+       ivec3 pt=clamp(i+ivec3(j,k,0),ivec3(0),n-1);
+       e+=a*float(imageLoad(counts,pt).r);
+       integral+=a;
+    }
+    float s=float(n.x)*wind/(float(emitSize)*sea);
+    float flux=e*s*s/(128.*integral);
+    imageStore(field,i,vec4(min(11.,flux)));
+}
